@@ -16,7 +16,7 @@ from typing_extensions import TypeVar
 
 from cloudbot import hook, plugin
 from cloudbot.event import CommandEvent, Event, EventType
-from cloudbot.plugin import Plugin, PluginManager
+from cloudbot.plugin import LoadResult, LoadStatus, Plugin, PluginManager
 from cloudbot.util import database
 from tests.util.mock_module import MockModule
 
@@ -251,12 +251,9 @@ def test_plugin_load_disabled(
             }
         }
     )
-    assert (
-        mock_manager.bot.loop.run_until_complete(
-            mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
-        )
-        is None
-    )
+    assert mock_manager.bot.loop.run_until_complete(
+        mock_manager.load_plugin(mock_manager.bot.plugin_dir / "test.py")
+    ) == LoadResult(status=LoadStatus.DISABLED)
 
     patch_import_module.assert_not_called()
     patch_import_reload.assert_not_called()
